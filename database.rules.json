@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        // Anyone can read a room
+        ".read": "auth != null",
+        
+        // Only participants can write
+        ".write": "auth != null && (
+          !data.exists() ||
+          data.child('playerWhite').val() == auth.uid ||
+          data.child('playerBlack').val() == auth.uid ||
+          !data.child('playerBlack').exists()
+        )",
+        
+        "moves": {
+          // Append-only for moves
+          "$moveId": {
+            ".write": "auth != null && !data.exists()"
+          }
+        }
+      }
+    }
+  }
+}
