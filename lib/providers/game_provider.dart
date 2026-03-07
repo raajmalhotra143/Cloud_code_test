@@ -225,20 +225,34 @@ class GameProvider extends ChangeNotifier {
   }
 
   void _updateCaptured(dynamic move) {
-    // Check if a piece was captured
-    if (_chess.history().isNotEmpty) {
-      final history = _chess.history({'verbose': true});
-      if (history.isNotEmpty) {
-        final last = history.last;
-        if (last is Map && last['captured'] != null) {
-          final capturedPiece = last['captured'].toString();
-          final capturedColor = last['color'].toString();
-          if (capturedColor == 'w') {
-            _capturedWhite.add(capturedPiece);
-          } else {
-            _capturedBlack.add(capturedPiece);
-          }
+    // The `move` object is the result of `_chess.move()` and contains capture info.
+    if (move != null && move.captured != null) {
+      final ch.Piece capturedPiece = move.captured;
+
+      // Helper to get the FEN character for a piece type.
+      String pieceTypeToChar(ch.PieceType type) {
+        switch (type) {
+          case ch.PieceType.PAWN:
+            return 'p';
+          case ch.PieceType.KNIGHT:
+            return 'n';
+          case ch.PieceType.BISHOP:
+            return 'b';
+          case ch.PieceType.ROOK:
+            return 'r';
+          case ch.PieceType.QUEEN:
+            return 'q';
+          case ch.PieceType.KING:
+            return 'k';
         }
+      }
+
+      final pieceChar = pieceTypeToChar(capturedPiece.type);
+
+      if (capturedPiece.color == ch.Color.WHITE) {
+        _capturedWhite.add(pieceChar);
+      } else {
+        _capturedBlack.add(pieceChar);
       }
     }
   }
